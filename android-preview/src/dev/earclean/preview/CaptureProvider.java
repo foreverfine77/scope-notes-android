@@ -12,11 +12,15 @@ import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class CaptureProvider extends ContentProvider {
     private static final String AUTHORITY = "dev.earclean.preview.captures";
+    private static final Pattern CAPTURE_DATE = Pattern.compile("[0-9]{8}-[0-9]{6}-[0-9]{3}");
 
     static File directory(Context context, String profile) {
         File root = new File(context.getFilesDir(), "captures");
@@ -39,6 +43,21 @@ public final class CaptureProvider extends ContentProvider {
         directory.mkdirs();
         String timestamp = new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.ROOT).format(new Date());
         return new File(directory, kind + "-" + timestamp + "." + extension);
+    }
+
+    static Calendar captureDate(File file) {
+        Calendar date = Calendar.getInstance();
+        date.setTimeInMillis(file.lastModified());
+        Matcher timestamp = CAPTURE_DATE.matcher(file.getName());
+        if (timestamp.find()) {
+            SimpleDateFormat localDate = new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.ROOT);
+            try {
+                date.setTime(localDate.parse(timestamp.group()));
+            } catch (java.text.ParseException ignored) {
+                // Older names can fall back to their preserved file timestamp.
+            }
+        }
+        return date;
     }
 
     static Uri uri(File file) {

@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 /** A draft selection is committed only by the explicit apply action. */
-public final class CoverPickerActivity extends Activity {
+public final class CoverPickerActivity extends ScopeActivity {
     private final ScopeUi style = new ScopeUi(this);
     private final ArrayList<Bitmap> images = new ArrayList<>();
     private final ArrayList<View> tiles = new ArrayList<>();
@@ -28,8 +28,7 @@ public final class CoverPickerActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         style.load();
-        setTheme(style.light ? android.R.style.Theme_Material_Light_NoActionBar
-                : android.R.style.Theme_Material_NoActionBar);
+        setTheme(style.windowTheme());
         super.onCreate(state);
         owner = getIntent().getStringExtra(CareProfiles.EXTRA);
         if (owner == null || !new CareProfiles(this).ids().contains(owner)) { finish(); return; }

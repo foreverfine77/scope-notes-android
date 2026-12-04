@@ -80,7 +80,7 @@
     <string name="wifi_searching">"正在查找附近耳鏡…"</string>
     <string name="wifi_choose">"選擇耳鏡"</string>
     <string name="wifi_rescan">"重新掃描"</string>
-    <string name="wifi_no_devices">"暫未找到 earclean 熱點。打開耳鏡電源后重新掃描，或手動連接 Wi-Fi。"</string>
+    <string name="wifi_no_devices">"暫未找到耳鏡。開啟耳鏡後重新掃描，或到 Wi-Fi 設定手動連接。"</string>
     <string name="wifi_scan_failed">"無法讀取 Wi-Fi 掃描結果，請在系統設置中手動連接"</string>
     <string name="wifi_manual">"可使用系統 Wi-Fi 設置手動連接耳鏡"</string>
     <string name="wait_for_preview">"請先等實時畫面出現"</string>
@@ -141,8 +141,8 @@
     <string name="wifi_waiting">"等待連接耳鏡 Wi-Fi"</string>
     <string name="wifi_reconnecting">"正在重連耳鏡 Wi-Fi…"</string>
     <string name="stream_reconnecting">"畫面中斷，正在重連…"</string>
-    <string name="help_body">"連接耳鏡後，未取景時仍可查看電量。在鏡頭封面圓內任意方向滑動，開始或收起取景。全畫幅拍攝可在設定裡切換。\n\n照片和錄影歸入目前使用人，耳別可在照片詳情補標。設定中可以管理檔案、調整個人鏡頭封面、切換預設介面，以及開關音效和震動。\n\n回饋問題時可附上手機型號、系統版本、重現步驟和診斷記錄。請先去除影像和記錄中的個人資訊。"</string>
-    <string name="privacy_body">"本應用通過本地 Wi-Fi 接收耳鏡影像，無需注冊賬號，無廣告、統計或云端同步。\n\n檔案昵稱、照片、耳別、無聲錄影、已連接耳鏡的熱點信息及診斷日志保存在本機。查找附近耳鏡需要系統授權以讀取 Wi-Fi 熱點列表。應用不掃描系統相簿；僅在你主動選擇圖片時讀取該圖片，用於裁切並儲存目前使用人的鏡頭封面。鏡頭封面儲存在本機。應用不讀取 GPS、麥克風或藍牙。\n\n點「分享」后，系統把選中的文件交給你指定的應用。可以在應用相冊刪除文件。清除應用數據或卸載會移除本應用的本地資料，已分享的副本由對方處理。\n\n隱私問題或意見建議可聯系 GitHub @foreverfine77。"</string>
+    <string name="help_body">"連接耳鏡後，未取景時仍可查看電量。在鏡頭封面圓內任意方向滑動，開始或收起取景。全畫幅拍攝可在設定裡切換。\n\n照片和錄影歸入目前使用人，耳別可在照片詳情補標。設定中可以管理檔案、調整個人鏡頭封面、切換預設介面，以及開關音效和震動。\n\n回饋問題時可附上手機型號、系統版本、重現步驟和診斷記錄。請先去除影像和記錄中的個人資訊。\n\n在「設定 → 資料管理」匯出 .scope 備份。可存到「文件/微鏡記備份」，換機可用傳輸線複製。還原時選取檔案並輸入原密碼，確認來源和數量。影像按原使用人、拍攝日期和耳別分類，已存在的相同影像會略過。密碼僅由你保管，忘記後無法找回。解除安裝前請確認備份已儲存。"</string>
+    <string name="privacy_body">"本應用通過本地 Wi-Fi 接收耳鏡影像，無需注冊賬號，無廣告、統計或云端同步。\n\n檔案昵稱、照片、耳別、無聲錄影、已連接耳鏡的熱點信息及診斷日志保存在本機。查找附近耳鏡需要系統授權以讀取 Wi-Fi 熱點列表。應用不掃描系統相簿；僅在你主動選擇圖片時讀取該圖片，用於裁切並儲存目前使用人的鏡頭封面。鏡頭封面儲存在本機。應用不讀取 GPS、麥克風或藍牙。\n\n點「分享」后，系統把選中的文件交給你指定的應用。可以在應用相冊刪除文件。清除應用數據或卸載會移除本應用的本地資料，已分享的副本由對方處理。\n\n本機備份會在裝置上加密，並寫入你透過系統選擇的位置。微鏡記不會把備份、影像或密碼傳送給開發者，也不提供雲端備份。檔案的去向由你決定。匯入只讀取你選取的備份，整理後的資料保存在本機。密碼不會保存在應用程式內。\n\n隱私問題或意見建議可聯系 GitHub @foreverfine77。"</string>
     <string name="month_index">"時間索引"</string>
     <string name="select_all">"全選"</string>
     <string name="clear_selection">"取消全選"</string>
@@ -231,4 +231,23 @@
     <string name="hardware_clear">已觀察到清晰、顏色正常的畫面</string>
     <string name="hardware_light">已觀察到鏡頭補光正常亮起</string>
     <string name="photo_loading">正在準備圖片，請稍後再滑動。</string>
+    <string name="backup_title">資料管理</string>
+    <string name="backup_export">匯出備份</string>
+    <string name="backup_restore">還原備份</string>
+    <string name="backup_continue">繼續</string>
+    <string name="backup_password">備份密碼</string>
+    <string name="backup_repeat">再次輸入密碼</string>
+    <string name="backup_password_short">密碼至少 8 碼</string>
+    <string name="backup_password_mismatch">兩次輸入的密碼不同</string>
+    <string name="backup_counts">%1$d 個檔案 · %2$d 張照片 · %3$d 段錄影</string>
+    <string name="backup_internal">內部儲存空間</string>
+    <string name="backup_picker_missing">無法開啟系統檔案選擇器</string>
+    <string name="backup_exporting">正在匯出…</string>
+    <string name="backup_reading">正在檢查備份…</string>
+    <string name="backup_restoring">正在還原…</string>
+    <string name="backup_export_failed">匯出失敗，請檢查儲存位置和剩餘空間</string>
+    <string name="backup_read_failed">無法讀取備份，請檢查檔案、密碼和剩餘空間</string>
+    <string name="backup_restore_failed">還原失敗，請檢查剩餘空間後重試</string>
+    <string name="backup_export_done">已匯出備份</string>
+    <string name="backup_restore_done">已還原備份</string>
 </resources>

@@ -50,7 +50,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-public final class PreviewActivity extends Activity {
+public final class PreviewActivity extends ScopeActivity {
     private final ScopeUi style = new ScopeUi(this);
     private static final int TEST_SECONDS = 30;
     private static final int WIFI_PERMISSIONS = 20;
@@ -66,6 +66,7 @@ public final class PreviewActivity extends Activity {
     private boolean connectedDevice;
     private LensCover lensCover;
     private static final int MASK_PICK = 502;
+    private static final int BACKUP_REQUEST = 507;
     private TextView batteryTime;
     private View batteryIcon;
     private View batteryCapsule;
@@ -123,8 +124,7 @@ public final class PreviewActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         style.load();
-        setTheme(style.light ? android.R.style.Theme_Material_Light_NoActionBar
-                : android.R.style.Theme_Material_NoActionBar);
+        setTheme(style.windowTheme());
         super.onCreate(state);
         AppFeedback.get(this);
         macro = getPreferences(MODE_PRIVATE).getBoolean("macro", false);
@@ -295,8 +295,6 @@ public final class PreviewActivity extends Activity {
         wifiButton = style.iconButton("device", getString(R.string.choose_device));
         wifiButton.setOnClickListener(view -> chooseEar(true));
         previewButton = style.iconButton("connect", getString(R.string.connect_device));
-        previewButton.setBackground(style.pill(0x487dd3fc, 24, 0x757dd3fc));
-        if (style.light) previewButton.setTextColor(style.INK);
         previewButton.setOnClickListener(view -> {
             if (previewRequested) stopRequestedPreview();
             else connectEar();
@@ -483,9 +481,8 @@ public final class PreviewActivity extends Activity {
                 getString(previewRequested ? (connectedDevice ? R.string.disconnect_device : R.string.stop_connecting) : R.string.connect_device));
         previewButton.setBackground(style.pill(previewRequested ? style.SOFT : style.ACCENT, 24, 0));
 
-        if (style.light && previewButton.getCompoundDrawables()[0] != null) {
-            previewButton.getCompoundDrawables()[0].setTint(previewRequested ? style.RED : style.INK);
-        }
+        int connectionIconColor = previewRequested ? (style.light ? style.RED : style.TEXT) : style.INK;
+        previewButton.getForeground().setTint(connectionIconColor);
         rotateMacroButton.setVisibility(live && macro ? View.VISIBLE : View.GONE);
         style.setIcon(rotateMacroButton, macroRotated ? "collapse" : "expand",
                 getString(macroRotated ? R.string.macro_restore_preview : R.string.macro_rotate_preview));
@@ -532,6 +529,8 @@ public final class PreviewActivity extends Activity {
         style.add(page, label(getString(R.string.settings_general), 13, style.MUTED), 24);
         settingsGroup(page, new String[]{getString(R.string.language_title), getString(R.string.interaction_feedback)},
                 new Runnable[]{() -> showLanguages(dialog), this::showInteractionFeedback});
+        settingsGroup(page, new String[]{getString(R.string.backup_title)},
+                new Runnable[]{this::openBackup});
         style.add(page, label(getString(R.string.settings_support), 13, style.MUTED), 24);
         settingsGroup(page, new String[]{getString(R.string.help), getString(R.string.feedback), getString(R.string.privacy)},
                 new Runnable[]{this::showHelp, this::openFeedback, this::showPrivacy});
@@ -557,6 +556,14 @@ public final class PreviewActivity extends Activity {
         dialog.show();
         dialog.getWindow().setLayout(-1, -1);
         style.decorateWindow(dialog.getWindow());
+    }
+
+    private void openBackup() {
+        if (profileOperation || savingPicture || finishingVideo || recorder != null) {
+            showMessage(getString(R.string.finish_recording_first));
+            return;
+        }
+        startActivityForResult(new Intent(this, BackupActivity.class), BACKUP_REQUEST);
     }
 
     private void chooseMaskImage() {
@@ -849,6 +856,10 @@ public final class PreviewActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == GALLERY_REQUEST) galleryOpen = false;
         if (requestCode == MASK_PICK && resultCode == RESULT_OK) reloadMask();
+        if (requestCode == BACKUP_REQUEST && resultCode == RESULT_OK) {
+            selectProfile(profiles.current());
+            reloadMask();
+        }
     }
 
     @Override
@@ -1401,6 +1412,9 @@ public final class PreviewActivity extends Activity {
     }
 
     private final class ImagePreview extends View {
+        private final LensPattern patterns = style.PATTERN != 0
+                ? new LensPattern(PreviewActivity.this, style.PATTERN) : null;
+
         private static final float MAX_ZOOM = 4f;
         private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
         private final Paint circle = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1443,7 +1457,7 @@ public final class PreviewActivity extends Activity {
                 public boolean onScale(ScaleGestureDetector detector) {
                     float nextZoom = Math.max(1f, Math.min(MAX_ZOOM, zoom * detector.getScaleFactor()));
                     float ratio = nextZoom / zoom;
-                    UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight(), style.orange);
+                    UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight());
                     float centerX = macro ? getWidth() / 2f : lens.x;
                     float centerY = macro ? getHeight() / 2f : lens.y;
                     float focusX = detector.getFocusX();
@@ -1552,7 +1566,7 @@ public final class PreviewActivity extends Activity {
                 panX = Math.max(-maxX, Math.min(maxX, panX));
                 panY = Math.max(-maxY, Math.min(maxY, panY));
             } else {
-                float max = (zoom - 1f) * UiGeometry.lens(getWidth(), getHeight(), style.orange).radius;
+                float max = (zoom - 1f) * UiGeometry.lens(getWidth(), getHeight()).radius;
                 float distance = (float) Math.hypot(panX, panY);
                 if (distance > max) {
                     panX *= max / distance;
@@ -1575,7 +1589,7 @@ public final class PreviewActivity extends Activity {
         @Override
         protected void onDraw(Canvas canvas) {
             CaptureImage capture = isFrozen() ? frozenImage : currentImage();
-            UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight(), style.orange);
+            UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight());
             float centerX = lens.x;
             float centerY = lens.y;
             if (macro && shapeProgress > 0) {
@@ -1617,23 +1631,17 @@ public final class PreviewActivity extends Activity {
             float radius = lens.radius;
             float rim = style.cyan ? dp(6) : style.orange ? dp(3) : outer * .045f;
             if (radius <= 0) return;
-            circle.setColor(style.MAT);
-            if (style.orange) {
-                canvas.drawCircle(lens.backX, lens.backY, lens.backRadius, circle);
-                circle.setStyle(Paint.Style.STROKE);
-                circle.setStrokeWidth(dp(2));
-                circle.setColor(style.TEXT);
-                canvas.drawCircle(lens.backX, lens.backY, lens.backRadius, circle);
-                circle.setStyle(Paint.Style.FILL);
-            } else {
+            if (patterns != null) {
+                View macroControl = rotateMacroButton != null && rotateMacroButton.getVisibility() == View.VISIBLE
+                        ? rotateMacroButton : null;
+                patterns.draw(canvas, getWidth(), getHeight(), lens, radius + rim + dp(5), macroControl);
+            }
+            if (!style.orange) {
+                circle.setColor(style.MAT);
                 canvas.drawCircle(centerX, centerY, style.cyan ? radius + rim : outer * .96f, circle);
             }
-            if (style.orange) {
-                circle.setColor(style.TEXT);
-                canvas.drawCircle(centerX, centerY + dp(4), radius + rim, circle);
-            }
-            circle.setColor(style.cyan ? style.SURFACE : style.light ? style.EDGE : 0x38ffffff);
-            if (!style.light) circle.setShader(new android.graphics.LinearGradient(
+            circle.setColor(style.orange ? style.TEXT : style.cyan ? style.SURFACE : style.EDGE);
+            if (style.ocean && !style.light) circle.setShader(new android.graphics.LinearGradient(
                     centerX-radius, centerY-radius, centerX+radius, centerY+radius,
                     new int[]{0xffc2edff, 0xff6187a4, 0xffd0edff, 0xff41617c},
                     null, android.graphics.Shader.TileMode.CLAMP));

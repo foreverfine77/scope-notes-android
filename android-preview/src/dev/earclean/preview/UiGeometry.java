@@ -17,17 +17,16 @@ final class UiGeometry {
     }
 
     static final class Lens {
-        final float x, y, radius, backX, backY, backRadius;
-        Lens(float x, float y, float radius, float backX, float backY, float backRadius) {
-            this.x = x; this.y = y; this.radius = radius;
-            this.backX = backX; this.backY = backY; this.backRadius = backRadius;
+        final float x, y, radius;
+
+        Lens(float x, float y, float radius) {
+            this.x = x;
+            this.y = y;
+            this.radius = radius;
         }
     }
 
-    static Lens lens(float width, float height, boolean orange) {
-        float unit = Math.min(width, height);
-        if (!orange) return new Lens(width / 2f, height / 2f, unit * .4425f, 0, 0, 0);
-        float x = width / 2f - unit * .0625f, y = height / 2f + unit * .0475f;
-        return new Lens(x, y, unit * .4f, x + unit * .1f, y - unit * .07f, unit * .425f);
+    static Lens lens(float width, float height) {
+        return new Lens(width / 2f, height / 2f, Math.min(width, height) * .4425f);
     }
 }

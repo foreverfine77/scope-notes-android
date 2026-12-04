@@ -3,6 +3,7 @@ package dev.earclean.preview;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -101,6 +102,55 @@ final class CareProfiles {
         if (id.equals(current())) edit.putString("current", available.get(0));
         edit.apply();
         return true;
+    }
+
+    String savedDefaultBackupId() {
+        return preferences.getString("backup.default", "");
+    }
+
+    synchronized String defaultBackupId() throws IOException {
+        String id = savedDefaultBackupId();
+        if (isPersonalId(id)) return id;
+        id = UUID.randomUUID().toString();
+        if (!preferences.edit().putString("backup.default", id).commit()) {
+            throw new IOException("Cannot save profile identity");
+        }
+        return id;
+    }
+
+    boolean isPristine() {
+        List<String> available = ids();
+        return available.size() == 1 && available.contains(DEFAULT)
+                && !preferences.contains(NAME_PREFIX + DEFAULT)
+                && captureCount(DEFAULT) == 0 && !ProfileMasks.file(context, DEFAULT).exists();
+    }
+
+    String lastRestore() {
+        return preferences.getString("backup.restore", "");
+    }
+
+    synchronized void restoreIndex(List<String> restored, List<String> names, String defaultId,
+                                   boolean dropEmptyDefault, String transaction) throws IOException {
+        List<String> order = ids();
+        if (dropEmptyDefault) order.remove(DEFAULT);
+        SharedPreferences.Editor edit = preferences.edit();
+        if (defaultId != null) {
+            edit.putString("backup.default", defaultId).putBoolean("removed.default", false);
+            order.remove(DEFAULT);
+        }
+        if (dropEmptyDefault) {
+            edit.putBoolean("removed.default", true).putString("current", restored.get(0));
+        }
+        for (int i = 0; i < restored.size(); i++) {
+            String id = restored.get(i);
+            if (order.contains(id)) continue;
+            order.add(id);
+            edit.putString(NAME_PREFIX + id, names.get(i));
+        }
+        if (!edit.putString("order", android.text.TextUtils.join(",", order))
+                .putString("backup.restore", transaction).commit()) {
+            throw new IOException("Cannot save restored profiles");
+        }
     }
 
     static boolean isPersonalId(String id) {
