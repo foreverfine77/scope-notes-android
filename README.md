@@ -4,7 +4,15 @@
 
 **安装包** [下载 v0.27 Release](https://github.com/foreverfine77/scope-notes-android/releases/tag/v0.27)。Release 提供 APK、离线 UI 交接包和 SHA-256 校验文件。
 
-**最新源码** 已加入四套主题的系统深浅配色、Find X 热点识别和本地加密备份。试用这些功能请[从主分支构建](#构建与试用)。
+## 最新界面 · 主分支真机截图
+
+橙色线条随系统切换浅色和深色。封面周围使用 **12 / 14 dp** 大小错落的星月点阵，左右镜像，避开控件。
+
+<img src="docs/screenshots/orange-system-appearance.png" width="560" alt="最新真机对照：左侧为橙色线条系统浅色，右侧为系统深色，两者均可见左右镜像的星月点阵">
+
+- **本地备份** — 在「设置 → 数据管理」导出加密的 `.scope` 文件，换机后恢复档案、影像和拍摄日期。 [数据管理实拍](docs/screenshots/local-backup-management.png)
+- **Find X 耳镜** — 「选择设备」支持 `FindX-` 和 `Find X-` 两种热点前缀。
+- **试用新版** — 上述改动已合入主分支，可[从源码构建 APK](#构建与试用)。
 
 ## 能做什么
 
@@ -28,16 +36,6 @@
 选择「恢复备份」，选中备份文件并输入原密码。应用会显示文件来源和待恢复的数量，确认后按原档案、拍摄日期和耳别归类。两个同名使用人仍保有各自的档案，重复导入会跳过已有的相同影像。
 
 备份在本机加密，应用不上传影像、备份文件或密码。卸载前请先确认备份已成功保存，并把密码另行保管。 [备份验收记录](https://github.com/foreverfine77/scope-notes-android/issues/24)
-
-## 界面截图
-
-以下为 v0.27 的界面。左起为清爽青色取景、橙色线条取景和深海星夜设置页。 [新版主题验收记录](https://github.com/foreverfine77/scope-notes-android/issues/22)
-
-<p>
-  <img src="docs/screenshots/cyan-camera.jpg" width="220" alt="清爽青色主题取景首页">
-  <img src="docs/screenshots/orange-camera.jpg" width="220" alt="橙色线条主题取景首页">
-  <img src="docs/screenshots/deep-ocean-settings.jpg" width="220" alt="深海星夜主题设置页">
-</p>
 
 ## 构建与试用
 
