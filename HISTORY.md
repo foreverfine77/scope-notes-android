@@ -2,6 +2,13 @@
 
 本文件按现有脚本、实测产物、设计稿及当前源码回填 Git 导入前的进展。Git 提交历史从当前工作区基线开始。
 
+## 2026-12-04 · v0.28
+
+- 四套主题跟随系统切换深浅配色。连接按钮提升对比度，橙色线条配有左右镜像、12/14 dp 大小错落的星月点阵。新增可编辑色板与点阵资源。
+- 耳镜列表识别 earclean-、FindX- 和 Find X- 热点前缀。带空格的 Find X 样机已验证发现、连接、电量和实时取景。
+- 「设置 → 数据管理」支持加密 .scope 导出和恢复。导入保留档案身份、照片、录像、耳别和原始拍摄日期，并跳过相同影像。
+- 验收记录见 [#22](https://github.com/foreverfine77/scope-notes-android/issues/22)、[#23](https://github.com/foreverfine77/scope-notes-android/issues/23) 和 [#24](https://github.com/foreverfine77/scope-notes-android/issues/24)。
+
 ## 2026-11-16 · v0.27
 
 - 新增个人镜头封面图库、裁剪与滑动开合；护耳档案支持长按拖动排序、首尾插入及浮层让位动画。
