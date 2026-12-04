@@ -86,11 +86,25 @@ final class EarWifi {
         }
         for (ScanResult result : wifi.getScanResults()) {
             if (result.SSID != null && result.BSSID != null
-                    && result.SSID.toLowerCase(Locale.ROOT).startsWith("earclean-")) {
+                    && isCameraHotspot(result.SSID)) {
                 devices.put(result.BSSID, new Device(result.SSID, result.BSSID));
             }
         }
         return new ArrayList<>(devices.values());
+    }
+
+    static boolean isCameraHotspot(String ssid) {
+        String name = ssid.toLowerCase(Locale.ROOT);
+        int separator = name.indexOf('-');
+        if (separator < 0 || separator == name.length() - 1) return false;
+        switch (name.substring(0, separator)) {
+            case "earclean":
+            case "findx":
+            case "find x":
+                return true;
+            default:
+                return false;
+        }
     }
 
     void scan() {

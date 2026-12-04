@@ -1,0 +1,22 @@
+<resources>
+    <declare-styleable name="ScopePalette">
+        <attr name="palette_base" format="color" />
+        <attr name="palette_text" format="color" />
+        <attr name="palette_muted" format="color" />
+        <attr name="palette_accent" format="color" />
+        <attr name="palette_glass" format="color" />
+        <attr name="palette_edge" format="color" />
+        <attr name="palette_ink" format="color" />
+        <attr name="palette_red" format="color" />
+        <attr name="palette_record" format="color" />
+        <attr name="palette_surface" format="color" />
+        <attr name="palette_soft" format="color" />
+        <attr name="palette_viewport" format="color" />
+        <attr name="palette_mat" format="color" />
+        <attr name="palette_white" format="color" />
+        <attr name="palette_shutter" format="color" />
+        <attr name="palette_stage" format="color" />
+        <attr name="palette_pattern" format="color" />
+        <attr name="palette_ocean_veil" format="color" />
+    </declare-styleable>
+</resources>

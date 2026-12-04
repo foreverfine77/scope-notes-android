@@ -20,7 +20,6 @@ final class LensCover extends View {
     }
 
     private final Host host;
-    private final boolean orange;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path circle = new Path();
     private final RectF target = new RectF();
@@ -34,7 +33,6 @@ final class LensCover extends View {
     LensCover(Context context, Host host) {
         super(context);
         this.host = host;
-        orange = "orange-outline".equals(ScopeUi.selectedTheme(context));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         setFocusable(true);
         setClickable(true);
@@ -78,18 +76,18 @@ final class LensCover extends View {
     }
 
     private float diameter() {
-        return UiGeometry.lens(getWidth(), getHeight(), orange).radius * 2;
+        return UiGeometry.lens(getWidth(), getHeight()).radius * 2;
     }
 
     private boolean inside(float x, float y) {
         if (open && macro) return host.inFrame(x, y);
-        UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight(), orange);
+        UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight());
         return Math.hypot(x - lens.x, y - lens.y) <= lens.radius;
     }
 
     @Override protected void onDraw(Canvas canvas) {
         if (image == null || (open && animator == null)) return;
-        UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight(), orange);
+        UiGeometry.Lens lens = UiGeometry.lens(getWidth(), getHeight());
         float size = diameter();
         float x = lens.x + offsetX;
         float y = lens.y + offsetY;

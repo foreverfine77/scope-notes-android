@@ -80,7 +80,7 @@
     <string name="wifi_searching">"Looking for nearby devices…"</string>
     <string name="wifi_choose">"Choose a device"</string>
     <string name="wifi_rescan">"Scan again"</string>
-    <string name="wifi_no_devices">"No earclean hotspot found. Turn on the device and scan again, or connect in Wi-Fi settings."</string>
+    <string name="wifi_no_devices">"No scope found. Turn it on and scan again, or connect to its hotspot in Wi-Fi settings."</string>
     <string name="wifi_scan_failed">"Scan results are unavailable. Connect in system Wi-Fi settings."</string>
     <string name="wifi_manual">"You can connect in system Wi-Fi settings."</string>
     <string name="wait_for_preview">"Wait for the live image first."</string>
@@ -141,8 +141,8 @@
     <string name="wifi_waiting">"Waiting for device Wi-Fi"</string>
     <string name="wifi_reconnecting">"Reconnecting to device Wi-Fi…"</string>
     <string name="stream_reconnecting">"Video interrupted. Reconnecting…"</string>
-    <string name="help_body">"After connecting, battery information remains available with the viewfinder closed. Swipe anywhere inside the circular cover in any direction to open or close the viewfinder. Full-frame capture is available in Settings.\n\nCaptures belong to the active person. Ear labels can be edited in photo details. Settings includes profile management, personal cover images, default appearance, sounds and haptics.\n\nFor feedback, include the phone model, system version, steps and diagnostic log. Remove personal information first."</string>
-    <string name="privacy_body">"The app receives device images over local Wi-Fi. It uses no accounts, advertising, analytics or cloud sync.\n\nProfile names, photos, ear labels, silent videos, known device Wi-Fi details and diagnostic logs are stored on your phone. Android requires permission to read the Wi-Fi list when finding nearby devices. The app does not scan the photo library. It reads only an image you explicitly choose, to crop and save a cover for the active person. Covers stay on your phone. The app does not access GPS, the microphone or Bluetooth.\n\nWhen you tap Share, Android passes your selected files to the app you choose. You can delete files from the gallery. Clearing app data or uninstalling removes its local data. Recipients control copies you have already shared.\n\nFor privacy questions or feedback, contact GitHub @foreverfine77."</string>
+    <string name="help_body">"After connecting, battery information remains available with the viewfinder closed. Swipe anywhere inside the circular cover in any direction to open or close the viewfinder. Full-frame capture is available in Settings.\n\nCaptures belong to the active person. Ear labels can be edited in photo details. Settings includes profile management, personal cover images, default appearance, sounds and haptics.\n\nFor feedback, include the phone model, system version, steps and diagnostic log. Remove personal information first.\n\nIn Settings → Data management, export a .scope backup to a local folder. Copy it to another device by USB if needed. To restore, select the file, enter the original password and review the source and counts. Captures keep their profile, date and ear label. Existing identical captures are skipped. Keep the password yourself. Confirm you saved a backup before uninstalling."</string>
+    <string name="privacy_body">"The app receives device images over local Wi-Fi. It uses no accounts, advertising, analytics or cloud sync.\n\nProfile names, photos, ear labels, silent videos, known device Wi-Fi details and diagnostic logs are stored on your phone. Android requires permission to read the Wi-Fi list when finding nearby devices. The app does not scan the photo library. It reads only an image you explicitly choose, to crop and save a cover for the active person. Covers stay on your phone. The app does not access GPS, the microphone or Bluetooth.\n\nWhen you tap Share, Android passes your selected files to the app you choose. You can delete files from the gallery. Clearing app data or uninstalling removes its local data. Recipients control copies you have already shared.\n\nBackups are encrypted on your device and written to the location you choose. Scope Notes does not send backups, images or passwords to the developer and provides no cloud backup. You control where your file goes. Restore reads only the backup you select and stores restored data on this device. The app does not save the password.\n\nFor privacy questions or feedback, contact GitHub @foreverfine77."</string>
     <string name="month_index">"Timeline"</string>
     <string name="select_all">"Select all"</string>
     <string name="clear_selection">"Deselect all"</string>
@@ -231,4 +231,23 @@
     <string name="hardware_clear">I observed a clear image with normal colors</string>
     <string name="hardware_light">I observed the lens light working normally</string>
     <string name="photo_loading">Preparing the photo. Please swipe again shortly.</string>
+    <string name="backup_title">Data management</string>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_restore">Restore backup</string>
+    <string name="backup_continue">Continue</string>
+    <string name="backup_password">Backup password</string>
+    <string name="backup_repeat">Re-enter password</string>
+    <string name="backup_password_short">Use at least 8 characters</string>
+    <string name="backup_password_mismatch">The passwords do not match</string>
+    <string name="backup_counts">%1$d profiles · %2$d photos · %3$d videos</string>
+    <string name="backup_internal">Internal storage</string>
+    <string name="backup_picker_missing">Could not open the system file picker</string>
+    <string name="backup_exporting">Exporting…</string>
+    <string name="backup_reading">Checking backup…</string>
+    <string name="backup_restoring">Restoring…</string>
+    <string name="backup_export_failed">Export failed. Check the destination and available space.</string>
+    <string name="backup_read_failed">Could not read the backup. Check the file, password and available space.</string>
+    <string name="backup_restore_failed">Restore failed. Check available space and try again.</string>
+    <string name="backup_export_done">Backup exported</string>
+    <string name="backup_restore_done">Backup restored</string>
 </resources>

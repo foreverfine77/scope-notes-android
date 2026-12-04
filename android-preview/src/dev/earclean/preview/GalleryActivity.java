@@ -53,7 +53,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public final class GalleryActivity extends Activity {
+public final class GalleryActivity extends ScopeActivity {
     private final ScopeUi style = new ScopeUi(this);
     private static final int COLUMNS = 3;
     private ListView list;
@@ -92,8 +92,7 @@ public final class GalleryActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         style.load();
-        setTheme(style.light ? android.R.style.Theme_Material_Light_NoActionBar
-                : android.R.style.Theme_Material_NoActionBar);
+        setTheme(style.windowTheme());
         super.onCreate(state);
         CareProfiles profiles = new CareProfiles(this);
         profile = profiles.resolve(getIntent().getStringExtra(CareProfiles.EXTRA));
@@ -257,8 +256,7 @@ public final class GalleryActivity extends Activity {
     private boolean matchesFilters(File file) {
         EarSide side = isVideo(file) ? EarSide.NONE : EarSide.read(this, file);
         if (filteredEar != null && side != filteredEar) return false;
-        Calendar date = Calendar.getInstance();
-        date.setTimeInMillis(file.lastModified());
+        Calendar date = CaptureProvider.captureDate(file);
         return (filteredYear == 0 || date.get(Calendar.YEAR) == filteredYear)
                 && (filteredMonth == 0 || date.get(Calendar.MONTH) + 1 == filteredMonth);
     }
@@ -328,8 +326,7 @@ public final class GalleryActivity extends Activity {
         year.setOnClickListener(view -> {
             java.util.TreeSet<Integer> years = new java.util.TreeSet<>(java.util.Collections.reverseOrder());
             for (File file : profileFiles()) {
-                Calendar date = Calendar.getInstance();
-                date.setTimeInMillis(file.lastModified());
+                Calendar date = CaptureProvider.captureDate(file);
                 years.add(date.get(Calendar.YEAR));
             }
             if (filteredYear != 0) years.add(filteredYear);
@@ -443,7 +440,7 @@ public final class GalleryActivity extends Activity {
             int lastMonth = -1;
             ArrayList<File> line = null;
             for (File file : captures) {
-                date.setTimeInMillis(file.lastModified());
+                date.setTime(CaptureProvider.captureDate(file).getTime());
                 int month = date.get(Calendar.YEAR) * 12 + date.get(Calendar.MONTH);
                 if (lastMonth != month) {
                     String title = format.format(date.getTime());
@@ -590,7 +587,7 @@ public final class GalleryActivity extends Activity {
     }
 
     private String stamp(File file) {
-        Date date = new Date(file.lastModified());
+        Date date = CaptureProvider.captureDate(file).getTime();
         return DateFormat.getMediumDateFormat(this).format(date) + " "
                 + DateFormat.getTimeFormat(this).format(date);
     }

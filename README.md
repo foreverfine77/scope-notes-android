@@ -36,3 +36,19 @@
 构建生成 `android-preview/earclean-preview.apk`。手机开启 USB 调试并授权后可安装。电脑接入耳镜热点后，可运行 `python earclean_probe.py` 验证是否能收到 JPEG 帧。
 
 Git 源码树保存源码、构建脚本、设计稿和项目文档。自制安装包与 UI 交接包通过 Release 附件分发。原厂 APK、本地工具链、签名文件及样机抓图和原始日志留在本地。提交测试证据时使用可公开于项目成员的样本，避免上传个人耳部影像。
+
+
+## 安卓主题编辑
+
+Android 界面用系统浅色和深色分别加载主题资源。修改前先保留已有主题 ID 和色板名称，它们对应设置中已保存的选择。
+
+- 浅色编辑 [theme_palettes.xml](android-preview/res/values/theme_palettes.xml)，深色编辑 [theme_palettes.xml](android-preview/res/values-night/theme_palettes.xml)。各主题都填齐 [色彩角色](android-preview/res/values/theme_palette_attrs.xml)。正文用 `text`、`muted`，按钮用 `glass`、`surface`、`edge`、`soft`，主操作用 `accent` 配 `ink`。`stage` 控制清爽青色取景区底色，`ocean_veil` 控制海面图片的叠色。
+- 镜头外图案由 `pattern` 提供填充色，`#00000000` 关闭。用 [lens_pattern.xml](android-preview/res/values/lens_pattern.xml) 改图案周期、间距和大小。现有图案为 `star`、`moon`、`spark`。绘制会保留封面外沿的净空，并避开全画幅切换控件。
+- 修改后运行 `python android-preview/tests/check_palettes.py`，再按上面的方式构建 APK。真机分别切换系统浅色与深色，检查首页连接按钮、取景、设置和相册。如果只调配色或点阵，编辑上述资源即可。
+
+
+## 本地备份与恢复
+
+在「设置 → 数据管理」将档案、镜头封面、照片和录像保存为独立的 `.scope` 文件。选择设备本地目录，记住备份密码。换机时可以用数据线复制该文件，恢复前核对路径、档案和影像数量。
+
+格式由 `BackupCipher` 和 `ScopeBackup` 定义。文件头包含格式版本、随机盐和随机 nonce 前缀。其余内容使用密码派生的 AES-256-GCM 密钥分块加密。每份备份保存档案 UUID 及顺序，文件名里的原始拍摄时间、文件时间戳和耳别。恢复以档案 UUID 合并，同名同内容的文件跳过，同名异内容的文件分别保留。文件导入通过应用私有目录暂存和校验，确认后再写入资料库。

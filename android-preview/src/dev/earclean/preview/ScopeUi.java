@@ -2,8 +2,11 @@ package dev.earclean.preview;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.UiModeManager;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -33,27 +36,10 @@ final class ScopeUi {
         void pick(String id);
     }
 
-    int BASE = 0xff031a2d;
-    int TEXT = 0xffffffff;
-    int MUTED = 0xffc1d6e5;
-    int ACCENT = 0xff69d9ff;
-    int GLASS = 0x2dffffff;
-    int EDGE = 0x65d4ecff;
-    int INK = 0xff06202e;
-    int RED = 0xffff453a;
-    int RECORD = 0xffff453a;
-
-    boolean light;
-    boolean orange;
-    boolean cyan;
+    int BASE, TEXT, MUTED, ACCENT, GLASS, EDGE, INK, RED, RECORD;
+    int SURFACE, SOFT, VIEWPORT, MAT, WHITE, SHUTTER, STAGE, PATTERN, OCEAN_VEIL;
+    boolean light, ocean, orange, cyan;
     static final String[] THEMES = {"scope-dark", "warm-paper", "orange-outline", "fresh-cyan"};
-
-    int SURFACE = 0xf00b253c;
-    int SOFT = 0x337dd3fc;
-    int VIEWPORT = 0xff0a0f16;
-    int MAT = 0x197dd3fc;
-    int WHITE = 0xffffffff;
-    int SHUTTER = 0xffffffff;
     private Bitmap oceanBackdrop;
 
     static String selectedTheme(Context context) {
@@ -61,60 +47,58 @@ final class ScopeUi {
                 .getString("ui_theme", "scope-dark");
     }
 
+    static boolean systemDark(Context context) {
+        if (ScopeApplication.hasFlymeRenderingOverride()) {
+            int mode = ScopeApplication.systemNightMode(context);
+            if (mode == UiModeManager.MODE_NIGHT_YES) return true;
+            if (mode == UiModeManager.MODE_NIGHT_NO) return false;
+        }
+        return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+
     void load() {
         String selected = selectedTheme(context);
         orange = "orange-outline".equals(selected);
         cyan = "fresh-cyan".equals(selected);
-        light = orange || cyan || "warm-paper".equals(selected);
-        if (!light) return;
-        if (orange) {
-            BASE = 0xfff6f0e3;
-            TEXT = 0xff3a2414;
-            MUTED = 0xff6f5a47;
-            GLASS = SURFACE = 0xfffffdf7;
-            EDGE = TEXT;
-            ACCENT = 0xfff7b733;
-            INK = TEXT;
-            SOFT = 0xfffde7b8;
-            RED = 0xffc2412d;
-            VIEWPORT = 0xff2a1b12;
-            MAT = 0xfff6a04d;
-            WHITE = SURFACE;
-            SHUTTER = 0xfff6a04d;
-        } else if (cyan) {
-            BASE = 0xfff3f9fa;
-            TEXT = 0xff14212e;
-            MUTED = 0xff55697a;
-            GLASS = SURFACE = 0xffffffff;
-            EDGE = 0xffd3e4ea;
-            ACCENT = 0xff1e2a4a;
-            INK = 0xffffffff;
-            SOFT = 0xffd8f2f8;
-            RED = 0xffc7303f;
-            VIEWPORT = 0xff0b1f2a;
-            MAT = 0xffffffff;
-            WHITE = 0xffffffff;
-            SHUTTER = 0xff12b6d6;
-        } else {
-            BASE = 0xffefebdd;
-            TEXT = 0xff23211c;
-            MUTED = 0xff6b665a;
-            GLASS = SURFACE = 0xfffbf9f2;
-            EDGE = 0xffd5cebb;
-            ACCENT = 0xffa8613a;
-            INK = 0xffffffff;
-            SOFT = 0xfff1ddcf;
-            RED = 0xffa83232;
-            VIEWPORT = 0xff1e1d1b;
-            MAT = 0xffe8e2d0;
-            WHITE = SURFACE;
-            SHUTTER = WHITE;
+        boolean paper = "warm-paper".equals(selected);
+        ocean = !orange && !cyan && !paper;
+        light = !systemDark(context);
+        int resource = orange ? R.style.ScopePaletteOrange : cyan ? R.style.ScopePaletteCyan
+                : paper ? R.style.ScopePalettePaper : R.style.ScopePaletteOcean;
+        Configuration mode = new Configuration();
+        mode.uiMode = light ? Configuration.UI_MODE_NIGHT_NO : Configuration.UI_MODE_NIGHT_YES;
+        Context paletteContext = context.createConfigurationContext(mode);
+        TypedArray palette = paletteContext.obtainStyledAttributes(resource, R.styleable.ScopePalette);
+        try {
+            BASE = palette.getColor(R.styleable.ScopePalette_palette_base, 0);
+            TEXT = palette.getColor(R.styleable.ScopePalette_palette_text, 0);
+            MUTED = palette.getColor(R.styleable.ScopePalette_palette_muted, 0);
+            ACCENT = palette.getColor(R.styleable.ScopePalette_palette_accent, 0);
+            GLASS = palette.getColor(R.styleable.ScopePalette_palette_glass, 0);
+            EDGE = palette.getColor(R.styleable.ScopePalette_palette_edge, 0);
+            INK = palette.getColor(R.styleable.ScopePalette_palette_ink, 0);
+            RED = palette.getColor(R.styleable.ScopePalette_palette_red, 0);
+            RECORD = palette.getColor(R.styleable.ScopePalette_palette_record, 0);
+            SURFACE = palette.getColor(R.styleable.ScopePalette_palette_surface, 0);
+            SOFT = palette.getColor(R.styleable.ScopePalette_palette_soft, 0);
+            VIEWPORT = palette.getColor(R.styleable.ScopePalette_palette_viewport, 0);
+            MAT = palette.getColor(R.styleable.ScopePalette_palette_mat, 0);
+            WHITE = palette.getColor(R.styleable.ScopePalette_palette_white, 0);
+            SHUTTER = palette.getColor(R.styleable.ScopePalette_palette_shutter, 0);
+            STAGE = palette.getColor(R.styleable.ScopePalette_palette_stage, 0);
+            PATTERN = palette.getColor(R.styleable.ScopePalette_palette_pattern, 0);
+            OCEAN_VEIL = palette.getColor(R.styleable.ScopePalette_palette_ocean_veil, 0);
+        } finally {
+            palette.recycle();
         }
-        RECORD = cyan ? 0xffff7a6b : RED;
+    }
+
+    int windowTheme() {
+        return light ? R.style.ScopeWindowLight : R.style.ScopeWindowDark;
     }
 
     int surfaceColor(int color) {
-        if (!light) return color == 0xff202b43 ? SURFACE : color;
         switch (color) {
             case 0xff202b43: return SURFACE;
             case 0xdd242333:
@@ -203,7 +187,7 @@ final class ScopeUi {
         button.setMinimumHeight(dp(48));
         button.setPadding(dp(12), 0, dp(12), 0);
         button.setBackground(pill(GLASS, 24, EDGE));
-        if (light && !orange && !cyan) button.setElevation(dp(2));
+        if (light && !ocean && !orange && !cyan) button.setElevation(dp(2));
         return button;
     }
 
@@ -214,7 +198,9 @@ final class ScopeUi {
         window.setNavigationBarColor(BASE);
         int flags = light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
         if (light && Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        window.getDecorView().setSystemUiVisibility(flags);
+        View decor = window.getDecorView();
+        if (Build.VERSION.SDK_INT >= 29) decor.setForceDarkAllowed(false);
+        decor.setSystemUiVisibility(flags);
     }
 
     Button iconButton(String kind, String label) {
@@ -262,12 +248,9 @@ final class ScopeUi {
 
     void selectIcon(Button button, boolean selected) {
         button.setSelected(selected);
-        if (light) {
-            button.setElevation(selected || orange || cyan ? 0 : dp(2));
-            Drawable icon = button.getForeground();
-            if (icon == null) icon = button.getCompoundDrawables()[0];
-            if (icon != null) icon.setTint(selected ? (cyan ? INK : orange ? TEXT : ACCENT) : TEXT);
-        }
+        button.setElevation(light && !selected && !ocean && !orange && !cyan ? dp(2) : 0);
+        Drawable icon = button.getForeground();
+        if (icon != null) icon.setTint(selected && cyan ? INK : TEXT);
         button.setBackground(pill(selected ? (cyan ? ACCENT : SOFT) : GLASS, 24, selected ? ACCENT : EDGE));
     }
 
@@ -280,14 +263,14 @@ final class ScopeUi {
                 float x = getBounds().exactCenterX();
                 float y = getBounds().exactCenterY();
                 float radius = getBounds().width() / 2f;
-                if (light) paint.setColor(ACCENT);
+                if (light || !ocean) paint.setColor(ACCENT);
                 else paint.setShader(new LinearGradient(x - radius, y - radius, x + radius, y + radius,
                         0xffa3def9, 0xff4d91b8, Shader.TileMode.CLAMP));
                 canvas.drawCircle(x, y, radius, paint);
                 paint.setShader(null);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(1, radius * .055f));
-                paint.setColor(light ? EDGE : 0xffc0eaff);
+                paint.setColor(light || !ocean ? EDGE : 0xffc0eaff);
                 canvas.drawCircle(x, y, radius - paint.getStrokeWidth()/2, paint);
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(INK);
@@ -557,11 +540,7 @@ final class ScopeUi {
     }
 
     void fit(Activity activity, View page, int side, int vertical) {
-        activity.getWindow().setStatusBarColor(BASE);
-        activity.getWindow().setNavigationBarColor(BASE);
-        int flags = light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
-        if (light && Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        activity.getWindow().getDecorView().setSystemUiVisibility(flags);
+        decorateWindow(activity.getWindow());
         page.setPadding(dp(side), dp(vertical), dp(side), dp(vertical));
         page.setOnApplyWindowInsetsListener((view, insets) -> {
             int left = insets.getSystemWindowInsetLeft();
@@ -654,7 +633,7 @@ final class ScopeUi {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Path panel = new Path();
             @Override public void draw(Canvas canvas) {
-                paint.setColor(0xff12b6d6);
+                paint.setColor(STAGE);
                 canvas.drawRect(getBounds(), paint);
                 paint.setColor(SURFACE);
                 // Draw a single full-width sheet; child padding cannot create square steps.
@@ -672,7 +651,7 @@ final class ScopeUi {
     }
 
     Drawable backdrop() {
-        if (light) return new android.graphics.drawable.ColorDrawable(BASE);
+        if (!ocean) return new android.graphics.drawable.ColorDrawable(BASE);
         if (oceanBackdrop == null)
             oceanBackdrop = BitmapFactory.decodeResource(context.getResources(), R.drawable.deep_ocean);
         return new Drawable() {
@@ -703,8 +682,13 @@ final class ScopeUi {
                             getBounds().height() / (float) ocean.getHeight());
                     float w = ocean.getWidth() * scale, h = ocean.getHeight() * scale;
                     float x = getBounds().exactCenterX(), y = getBounds().exactCenterY();
+                    paint.setColor(0xffffffff);
                     paint.setFilterBitmap(true);
                     canvas.drawBitmap(ocean, null, new android.graphics.RectF(x-w/2, y-h/2, x+w/2, y+h/2), paint);
+                    if (OCEAN_VEIL != 0) {
+                        paint.setColor(OCEAN_VEIL);
+                        canvas.drawRect(getBounds(), paint);
+                    }
                     return;
                 }
                 canvas.save();

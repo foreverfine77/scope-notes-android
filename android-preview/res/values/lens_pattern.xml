@@ -1,0 +1,10 @@
+<resources>
+    <dimen name="lens_pattern_spacing">34dp</dimen>
+    <dimen name="lens_pattern_radius">7dp</dimen>
+    <dimen name="lens_pattern_small_radius">6dp</dimen>
+    <string-array name="lens_pattern_motifs" translatable="false">
+        <item>star</item>
+        <item>moon</item>
+        <item>spark</item>
+    </string-array>
+</resources>

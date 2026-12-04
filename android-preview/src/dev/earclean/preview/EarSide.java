@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.io.File;
+import java.io.IOException;
+import java.util.Map;
 
 enum EarSide {
     NONE("none", R.string.ear_unspecified),
@@ -39,9 +41,20 @@ enum EarSide {
 
     void save(Context context, File file) {
         SharedPreferences.Editor editor = preferences(context).edit();
+        write(editor, file);
+        editor.apply();
+    }
+
+    static void restore(Context context, Map<File, EarSide> sides) throws IOException {
+        if (sides.isEmpty()) return;
+        SharedPreferences.Editor editor = preferences(context).edit();
+        for (Map.Entry<File, EarSide> entry : sides.entrySet()) entry.getValue().write(editor, entry.getKey());
+        if (!editor.commit()) throw new IOException("Cannot save ear labels");
+    }
+
+    private void write(SharedPreferences.Editor editor, File file) {
         if (this == NONE) editor.remove(key(file));
         else editor.putString(key(file), id);
-        editor.apply();
     }
 
     private static SharedPreferences preferences(Context context) {

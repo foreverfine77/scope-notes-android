@@ -29,22 +29,13 @@ public final class UiGeometryTest {
         System.out.println("PASS: all reorder slots for 1, 2, 6 and 50 rows");
         for (float[] size : new float[][]{{240, 320}, {320, 320}, {360, 640}, {640, 360}, {1440, 1800}}) {
             float w = size[0], h = size[1], unit = Math.min(w, h);
-            UiGeometry.Lens lens = UiGeometry.lens(w, h, true);
-            float stroke = 3;
-            check(lens.x - lens.radius - stroke > 0 && lens.x + lens.radius + stroke < w,
-                    "Front rim must stay within horizontal bounds");
-            check(lens.y - lens.radius - stroke > 0 && lens.y + lens.radius + stroke < h,
-                    "Front rim must stay within vertical bounds");
-            check(lens.backX - lens.backRadius - stroke > 0 && lens.backX + lens.backRadius + stroke < w,
-                    "Orange disc must not clip at either horizontal edge");
-            check(lens.backY - lens.backRadius - stroke > 0 && lens.backY + lens.backRadius + stroke < h,
-                    "Orange disc must not clip at either vertical edge");
-            float reveal = (lens.backX + lens.backRadius - lens.x - lens.radius) / (2 * lens.radius);
-            check(reveal >= .12f && reveal <= .16f, "Orange reveal should be 12-16% of aperture diameter");
-            UiGeometry.Lens normal = UiGeometry.lens(w, h, false);
-            check(normal.x == w/2 && normal.y == h/2 && Math.abs(normal.radius - unit*.4425f) < .001f,
-                    "Other themes must retain centered aperture geometry");
+            UiGeometry.Lens lens = UiGeometry.lens(w, h);
+            check(lens.x == w / 2 && lens.y == h / 2
+                            && Math.abs(lens.radius - unit * .4425f) < .001f,
+                    "The centered aperture must be shared by all themes");
+            check(lens.radius + 3 < Math.min(lens.x, lens.y),
+                    "The aperture and its rim must stay inside the viewfinder");
         }
-        System.out.println("PASS: orange disc bounds and reveal on five portrait/square/landscape sizes");
+        System.out.println("PASS: centered aperture geometry on five portrait/square/landscape sizes");
     }
 }
